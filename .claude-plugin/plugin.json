@@ -1,0 +1,7 @@
+{
+  "name": "session-tree",
+  "version": "0.2.0",
+  "description": "Claude 桌面端 Code 页的会话树面板：父组 → 子组 → 项目 → 会话，可配颜色、显示运行中/等你回复，点击跳转；配置存在 ~/.claude，切换账号不丢",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}
