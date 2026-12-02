@@ -1,16 +1,21 @@
 # session-tree · Claude 会话树
 
-Claude 桌面端（Code 页）的一个侧边面板。原生侧边栏只有一层分组，而且分组跟账号走，切换账号就没了。这个面板把本机所有 Code 会话排成一棵树：
+简体中文 | [English](README.en.md)
 
-**父组 → 子组 → 项目 → 会话**
+<p align="center"><a href="https://a1024053774.github.io/claude-session-tree/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/shots/hero-zh-dark.png"><img src="docs/shots/hero-zh-light.png" width="860" alt="170 个会话，一棵树。左边是原生侧边栏的一条长列表，右边是 session-tree 面板：Work、Research、Dev 等彩色文件夹，里面是项目和会话，带运行中和等你回复的状态点"></picture></a></p>
 
-- 父组、子组可以自己建、改名、上移、删除，颜色从色板里挑，也能填 `#RRGGBB`
-- 项目按工作目录自动归类；把项目放进某个组一次，以后它的新会话自动归位。项目也能单独设颜色
-- 状态点：🟢 正在跑，🟠 跑完了你还没看（等你回复），○ 已看过；文件夹和项目上会汇总这两个数
-- 顶部一键筛选「运行中」「等你回复」，还有搜索框
-- 时间显示真实日期：`14:32`、`昨天 14:32`、`11-25`
+Claude 桌面端（Code 页）的一个侧边面板。原生侧边栏只有一层分组，而且分组跟账号走，换个账号就没了。session-tree 把本机所有 Code 会话排成一棵树：**父组 → 子组 → 项目 → 会话**。
+
+产品页（可以直接点的演示，数据是编的）：<https://a1024053774.github.io/claude-session-tree/>
+
+- **四层，自己编辑**：父组、子组可以新建、改名、上移、删除。项目按工作目录自动归类，放进文件夹一次，它以后的新会话会自己归位
+- **颜色**：文件夹和项目都能从 15 个色块里挑，也能填 `#RRGGBB`；项目不设时跟随文件夹
+- **状态**：🟢 正在跑，🟠 跑完了你还没看（等你回复），○ 已看过。文件夹和项目上汇总这两个数，顶部一键筛选
+- **真实日期**：`14:32`、`昨天 14:32`、`11-25`、`2025-11-25`
+- **搜索**：按会话标题或项目名
+- **中英文**：面板右上角 `EN / 中文` 切换，默认跟随系统语言
+- **换账号不丢**：配置存在 `~/.claude/plugins/store/`，所有账号共用；配合 [CCSwift](https://github.com/a1024053774/CCSwift) 切换账号，面板不变
 - 点会话标题跳到那个会话
-- 配置存在 `~/.claude/plugins/store/` 里，所有账号共用；配合 [CCSwift](https://github.com/a1024053774/CCSwift) 切换账号，面板不变
 
 首次打开会建好 Work / Research / Dev / Other 四个父组，并把你已有的原生分组放到 Work 下面；不需要的直接删。
 
@@ -53,6 +58,8 @@ claude plugin update session-tree@session-tree
 - 只支持 macOS 版 Claude 桌面端：会话列表读自 `~/Library/Application Support/Claude/claude-code-sessions/`。这是桌面端自己的文件格式，不是公开接口，桌面端升级改了格式时面板会显示「读取会话失败」，需要更新插件
 - 「等你回复」指一轮跑完、你还没点开看的会话；正在等你批准权限的会话目前显示为「运行中」
 - 面板是另加的一块，不替换原生侧边栏；已归档的会话不显示
+
+session-tree 不是 Anthropic 的官方项目。
 
 ## 许可
 

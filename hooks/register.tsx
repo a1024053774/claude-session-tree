@@ -1,10 +1,9 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, RenderChildren } from 'claude-code'
 
-import type { Filter, Folder, Pending, SessionRow, SessionStatus, Sessions, TreeConfig } from '../types'
+import type { Filter, Folder, Lang, Pending, SessionRow, SessionStatus, Sessions, TreeConfig } from '../types'
 
 const PANE = 'session-tree'
-const TITLE = '会话树'
 const STORE_KEY = 'config'
 const NONE = '_none'
 const POLL_MS = 5000
@@ -15,22 +14,22 @@ const SHOWN_SESSIONS = 5
 // ---- colours ----------------------------------------------------------------
 
 /** The picker's swatches, in rainbow order. */
-const SWATCHES: readonly { name: string; hex: string }[] = [
-  { name: '红', hex: '#ef4444' },
-  { name: '橙', hex: '#f97316' },
-  { name: '琥珀', hex: '#f59e0b' },
-  { name: '黄', hex: '#eab308' },
-  { name: '青柠', hex: '#84cc16' },
-  { name: '绿', hex: '#22c55e' },
-  { name: '青', hex: '#14b8a6' },
-  { name: '天蓝', hex: '#0ea5e9' },
-  { name: '蓝', hex: '#3b82f6' },
-  { name: '靛', hex: '#6366f1' },
-  { name: '紫', hex: '#a855f7' },
-  { name: '粉', hex: '#ec4899' },
-  { name: '玫红', hex: '#f43f5e' },
-  { name: '棕', hex: '#a16207' },
-  { name: '灰', hex: '#9ca3af' },
+const SWATCHES: readonly { name: string; en: string; hex: string }[] = [
+  { name: '红', en: 'Red', hex: '#ef4444' },
+  { name: '橙', en: 'Orange', hex: '#f97316' },
+  { name: '琥珀', en: 'Amber', hex: '#f59e0b' },
+  { name: '黄', en: 'Yellow', hex: '#eab308' },
+  { name: '青柠', en: 'Lime', hex: '#84cc16' },
+  { name: '绿', en: 'Green', hex: '#22c55e' },
+  { name: '青', en: 'Teal', hex: '#14b8a6' },
+  { name: '天蓝', en: 'Sky', hex: '#0ea5e9' },
+  { name: '蓝', en: 'Blue', hex: '#3b82f6' },
+  { name: '靛', en: 'Indigo', hex: '#6366f1' },
+  { name: '紫', en: 'Purple', hex: '#a855f7' },
+  { name: '粉', en: 'Pink', hex: '#ec4899' },
+  { name: '玫红', en: 'Rose', hex: '#f43f5e' },
+  { name: '棕', en: 'Brown', hex: '#a16207' },
+  { name: '灰', en: 'Grey', hex: '#9ca3af' },
 ]
 const swatchAt = (i: number) => SWATCHES[(i * 5) % SWATCHES.length]?.hex ?? '#3b82f6'
 const isHex = (text: string) => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(text)
@@ -39,6 +38,111 @@ const STATUS: Record<SessionStatus, { color: string; mark: string }> = {
   running: { color: '#22c55e', mark: '●' },
   yours: { color: '#f97316', mark: '●' },
   idle: { color: '#9ca3af', mark: '○' },
+}
+
+// ---- language -----------------------------------------------------------------
+
+
+
+const STRINGS = {
+  zh: {
+    title: '会话树',
+    opened: '会话树已打开。',
+    commandHelp: '打开会话树面板',
+    untitled: '(未命名)',
+    scratch: '临时对话',
+    unfiled: '未分组',
+    yesterday: '昨天',
+    noIndex: '找不到 Claude 的本地会话索引',
+    readFailed: '读取会话失败：',
+    all: '全部',
+    running: '运行中',
+    yours: '等你回复',
+    edit: '编辑',
+    done: '完成',
+    addTop: '＋父组',
+    addChild: '＋子组',
+    color: '颜色',
+    up: '上移',
+    rename: '改名',
+    remove: '删除',
+    moveTo: '移动到…',
+    putIn: '放到：',
+    cancel: '取消',
+    ok: '确定',
+    customHex: '自定义 #RRGGBB，回车',
+    useColor: '用这个色',
+    followFolder: '跟随文件夹',
+    current: ' · 当前',
+    collapse: '收起',
+    showMore: (n: number) => `展开其余 ${n} 个`,
+    projects: (n: number) => ` ${n} 个项目`,
+    search: '搜索会话标题或项目名',
+    searchGo: '搜索',
+    legendRun: ' 正在跑　',
+    legendYours: ' 跑完了你还没看　',
+    legendIdle: '○ 已看过　· 点标题跳转',
+    newName: '新名字，回车确定',
+    newChild: (name: string) => `「${name}」下的新子组名，回车确定`,
+    newTop: '新父组名，回车确定',
+    unfiledHint: '新项目先落在这里。点「编辑」，再点项目旁的「移动到…」放进文件夹；以后这个项目的新会话会自动归位。',
+    empty: '还是空的。编辑模式下用项目旁的「移动到…」放进来。',
+    noMatch: '没有符合条件的会话。',
+    switchTo: 'EN',
+    switchLabel: 'Switch to English',
+  },
+  en: {
+    title: 'Session tree',
+    opened: 'Session tree opened.',
+    commandHelp: 'Open the session tree pane',
+    untitled: '(untitled)',
+    scratch: 'Scratch chats',
+    unfiled: 'Unfiled',
+    yesterday: 'Yesterday',
+    noIndex: "Can't find Claude's local session index",
+    readFailed: "Couldn't read sessions: ",
+    all: 'All',
+    running: 'Running',
+    yours: 'Waiting on you',
+    edit: 'Edit',
+    done: 'Done',
+    addTop: '+ Group',
+    addChild: '+ Subgroup',
+    color: 'Colour',
+    up: 'Move up',
+    rename: 'Rename',
+    remove: 'Delete',
+    moveTo: 'Move to…',
+    putIn: 'Put in:',
+    cancel: 'Cancel',
+    ok: 'OK',
+    customHex: 'Custom #RRGGBB, Enter',
+    useColor: 'Use colour',
+    followFolder: 'Same as folder',
+    current: ' · this one',
+    collapse: 'Show fewer',
+    showMore: (n: number) => `Show ${n} more`,
+    projects: (n: number) => ` ${n} ${n === 1 ? 'project' : 'projects'}`,
+    search: 'Search session titles or project names',
+    searchGo: 'Search',
+    legendRun: ' running   ',
+    legendYours: ' finished, not opened yet   ',
+    legendIdle: '○ seen   · click a title to open it',
+    newName: 'New name, Enter to save',
+    newChild: (name: string) => `New subgroup in “${name}”, Enter to save`,
+    newTop: 'New group name, Enter to save',
+    unfiledHint: 'New projects land here. Click Edit, then Move to… beside a project; its future sessions follow it.',
+    empty: 'Empty. In Edit mode, use Move to… beside a project.',
+    noMatch: 'No sessions match.',
+    switchTo: '中文',
+    switchLabel: '切换到中文',
+  },
+} satisfies Record<Lang, Record<string, unknown>>
+
+/** The system's language when the person has not picked one: Chinese for zh-*, else English. */
+async function systemLang($: EngineInterface): Promise<Lang> {
+  const value = (await $.env.get('LC_ALL')) || (await $.env.get('LC_MESSAGES')) || (await $.env.get('LANG'))
+  return value ? (/^zh/i.test(value) ? 'zh' : 'en') : 'zh'
 }
 
 // ---- state ------------------------------------------------------------------
@@ -55,6 +159,7 @@ const pending = atom({ plugin: 'session-tree', key: 'pending' } as const, null a
 const filter = atom({ plugin: 'session-tree', key: 'filter' } as const, 'all' as Filter)
 const search = atom({ plugin: 'session-tree', key: 'search' } as const, '')
 const expanded = atom({ plugin: 'session-tree', key: 'expanded' } as const, [] as string[])
+const sysLang = atom({ plugin: 'session-tree', key: 'sysLang' } as const, 'zh' as Lang)
 const self = atom({ plugin: 'session-tree', key: 'self' } as const, '')
 
 // ---- projects and dates -----------------------------------------------------
@@ -65,18 +170,18 @@ const projectKey = (cwd: string) =>
   cwd.includes('/scratch-workspaces/')
     ? SCRATCH
     : cwd.replace(/\/\.claude\/worktrees\/[^/]+.*$/, '').replace(/\/+$/, '')
-const baseName = (key: string) => (key === SCRATCH ? '临时对话' : (key.split('/').filter(Boolean).pop() ?? key))
+const baseName = (key: string, lang: Lang) => (key === SCRATCH ? STRINGS[lang].scratch : (key.split('/').filter(Boolean).pop() ?? key))
 
 const pad = (n: number) => String(n).padStart(2, '0')
 /** 14:32 today, 昨天 14:32, 11-25 this year, 2025-11-25 before. */
-const when = (ms: number, now: number) => {
+const when = (ms: number, now: number, lang: Lang) => {
   if (!ms) return ''
   const d = new Date(ms)
   const today = new Date(now)
   const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()
   const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`
   if (ms >= startOfToday) return hm
-  if (ms >= startOfToday - 86400000) return `昨天 ${hm}`
+  if (ms >= startOfToday - 86400000) return `${STRINGS[lang].yesterday} ${hm}`
   const md = `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
   return d.getFullYear() === today.getFullYear() ? md : `${d.getFullYear()}-${md}`
 }
@@ -120,7 +225,7 @@ function toRow(f: IndexFile, now: number): SessionRow | null {
   return {
     id: f.sessionId,
     cliId: f.cliSessionId ?? '',
-    title: f.title || '(未命名)',
+    title: f.title || '',
     project: projectKey(f.cwd ?? '?'),
     status: statusOf(f, now),
     lastActivityAt: f.lastActivityAt ?? 0,
@@ -147,7 +252,7 @@ async function fetchSessions($: EngineInterface) {
   const at = await $.clock.now()
   try {
     const dir = await indexFolder($)
-    if (!dir) throw new Error('找不到 Claude 的本地会话索引')
+    if (!dir) throw new Error('NO_INDEX')
     const files = (await $.fs.list(dir)).filter(f => f.kind === 'file' && /^local_.*\.json$/.test(f.name))
     const seen = new Set<string>()
     for (const file of files) {
@@ -268,7 +373,9 @@ function setColor(x: TreeConfig, target: 'folder' | 'project', id: string, hex: 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const started = await next(e)
-    await $.command.register({ name: 'tree', description: '打开会话树面板' })
+    const detected = await systemLang($)
+    await update($, sysLang, () => detected)
+    await $.command.register({ name: 'tree', description: STRINGS[detected].commandHelp })
     const id = await $.session.id()
     await update($, self, () => id)
 
@@ -281,13 +388,14 @@ export const register: Register = on => {
       await fetchSessions($)
     })
 
-    void $.ui.open({ id: PANE, title: TITLE })
+    void $.ui.open({ id: PANE, title: STRINGS[(await read($, config)).lang ?? detected].title })
     return started
   })
 
   on('command.run', { command: 'tree' }, async $ => {
-    await $.ui.open({ id: PANE, title: TITLE })
-    return { text: '会话树已打开。' }
+    const lang = (await read($, config)).lang ?? (await read($, sysLang))
+    await $.ui.open({ id: PANE, title: STRINGS[lang].title })
+    return { text: STRINGS[lang].opened }
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
@@ -301,6 +409,9 @@ export const register: Register = on => {
     const open = new Set(await read($, expanded))
     const mine = await read($, self)
     const now = s.at || Date.now()
+    const lang: Lang = c.lang ?? (await read($, sysLang))
+    const L = STRINGS[lang]
+    const nameOf = (key: string) => baseName(key, lang)
 
     // ---- what is in which folder ----
     const known = (id: string | undefined) => (id && c.folders.some(f => f.id === id) ? id : undefined)
@@ -311,13 +422,13 @@ export const register: Register = on => {
     const pathOf = (id: string) => {
       const f = folderById(id)
       const parent = f?.parentId ? folderById(f.parentId) : undefined
-      return f ? (parent ? `${parent.name} / ${f.name}` : f.name) : '未分组'
+      return f ? (parent ? `${parent.name} / ${f.name}` : f.name) : L.unfiled
     }
 
     const isFiltering = show !== 'all' || query !== ''
     const matches = (row: SessionRow) =>
       (show === 'all' || row.status === show) &&
-      (!query || row.title.toLowerCase().includes(query) || baseName(row.project).toLowerCase().includes(query))
+      (!query || row.title.toLowerCase().includes(query) || nameOf(row.project).toLowerCase().includes(query))
     const visible = s.rows.filter(matches)
 
     const projectsIn = (folderId: string) => {
@@ -379,7 +490,7 @@ export const register: Register = on => {
     )
 
     const nameField = (key: string, placeholder: string, value?: string) => (
-      <Input key={key} autoFocus placeholder={placeholder} value={value} submitLabel="确定" onSubmit={v => void submitName(v)} />
+      <Input key={key} autoFocus placeholder={placeholder} value={value} submitLabel={L.ok} onSubmit={v => void submitName(v)} />
     )
 
     const colorPicker = (target: 'folder' | 'project', id: string, current: string, canInherit: boolean) => (
@@ -389,7 +500,7 @@ export const register: Register = on => {
             <Button
               plain
               key={`sw:${target}:${id}:${sw.hex}`}
-              label={sw.name}
+              label={lang === 'zh' ? sw.name : sw.en}
               onPress={() => saveConfig($, x => setColor(x, target, id, sw.hex)).then(() => ask(null))}
             >
               <Text color={sw.hex}>{sw.hex === current ? '◉' : '●'}</Text>
@@ -399,17 +510,17 @@ export const register: Register = on => {
         <Box flexDirection="row" gap={2} alignItems="center">
           <Input
             key={`hex:${target}:${id}`}
-            placeholder="自定义 #RRGGBB，回车"
-            submitLabel="用这个色"
+            placeholder={L.customHex}
+            submitLabel={L.useColor}
             onSubmit={v => {
               const hex = v.trim()
               if (isHex(hex)) void saveConfig($, x => setColor(x, target, id, hex)).then(() => ask(null))
             }}
           />
           {canInherit && (
-            <Button plain key={`inh:${id}`} label="跟随文件夹" onPress={() => saveConfig($, x => setColor(x, 'project', id, undefined)).then(() => ask(null))} />
+            <Button plain key={`inh:${id}`} label={L.followFolder} onPress={() => saveConfig($, x => setColor(x, 'project', id, undefined)).then(() => ask(null))} />
           )}
-          <Button plain key={`pc:${target}:${id}`} label="取消" onPress={() => ask(null)} />
+          <Button plain key={`pc:${target}:${id}`} label={L.cancel} onPress={() => ask(null)} />
         </Box>
       </Box>
     )
@@ -417,11 +528,11 @@ export const register: Register = on => {
     const movePicker = (key: string, rows: readonly SessionRow[]) => {
       const targets: Folder[] = [
         ...childrenOf(undefined).flatMap(t => [t, ...childrenOf(t.id)]),
-        { id: NONE, name: '未分组', color: '#9ca3af', collapsed: false },
+        { id: NONE, name: L.unfiled, color: '#9ca3af', collapsed: false },
       ]
       return (
         <Box key={`mv:${key}`} flexDirection="row" flexWrap="wrap" gap={1} paddingLeft={2} paddingY={1}>
-          <Text dimColor>放到：</Text>
+          <Text dimColor>{L.putIn}</Text>
           {targets.map(f => (
             <Button
               plain
@@ -433,7 +544,7 @@ export const register: Register = on => {
               <Text weight={projectFolderOf(key) === f.id ? 'bold' : 'regular'}>{pathOf(f.id)}</Text>
             </Button>
           ))}
-          <Button plain key={`mvc:${key}`} label="取消" onPress={() => ask(null)} />
+          <Button plain key={`mvc:${key}`} label={L.cancel} onPress={() => ask(null)} />
         </Box>
       )
     }
@@ -445,13 +556,13 @@ export const register: Register = on => {
         <Box key={`s:${row.id}`} flexDirection="row" gap={1} paddingLeft={3} alignItems="center" justifyContent="space-between">
           <Box flexDirection="row" gap={1} alignItems="center" flexShrink={1}>
             <Text color={st.color}>{st.mark}</Text>
-            <Button plain key={`sb:${row.id}`} label={row.title} onPress={() => openSession(row)}>
-              <Text weight={row.status === 'yours' ? 'semibold' : 'regular'}>{row.title}</Text>
-              {isMine ? <Text dimColor> · 当前</Text> : ''}
+            <Button plain key={`sb:${row.id}`} label={row.title || L.untitled} onPress={() => openSession(row)}>
+              <Text weight={row.status === 'yours' ? 'semibold' : 'regular'}>{row.title || L.untitled}</Text>
+              {isMine ? <Text dimColor>{L.current}</Text> : ''}
             </Button>
           </Box>
           <Text dimColor size="caption" tabular>
-            {row.status === 'running' ? '运行中' : when(row.lastActivityAt, now)}
+            {row.status === 'running' ? L.running : when(row.lastActivityAt, now, lang)}
           </Text>
         </Box>
       )
@@ -467,20 +578,20 @@ export const register: Register = on => {
       return (
         <Box key={`p:${folder.id}:${key}`} flexDirection="column" paddingLeft={1}>
           <Box flexDirection="row" gap={1} alignItems="center" justifyContent="space-between">
-            <Button plain key={`pb:${folder.id}:${key}`} label={baseName(key)} onPress={() => toggleProject(key)}>
+            <Button plain key={`pb:${folder.id}:${key}`} label={nameOf(key)} onPress={() => toggleProject(key)}>
               <Text color={color}>{closed ? '▸ ' : '▾ '}▌</Text>
-              <Text weight="medium"> {baseName(key)}</Text>
+              <Text weight="medium"> {nameOf(key)}</Text>
               <Text dimColor> {rows.length}</Text>
               {running > 0 ? <Text color={STATUS.running.color}> ●{running}</Text> : ''}
               {waiting > 0 ? <Text color={STATUS.yours.color}> ●{waiting}</Text> : ''}
             </Button>
             {isEditing && (
               <Box flexDirection="row" gap={1}>
-                <Button plain key={`pcol:${key}`} label="颜色" onPress={() => ask({ kind: 'color', target: 'project', id: key })}>
+                <Button plain key={`pcol:${key}`} label={L.color} onPress={() => ask({ kind: 'color', target: 'project', id: key })}>
                   <Text color={color}>● </Text>
-                  <Text>颜色</Text>
+                  <Text>{L.color}</Text>
                 </Button>
-                <Button plain key={`pmv:${key}`} label="移动到…" onPress={() => ask({ kind: 'move', project: key })} />
+                <Button plain key={`pmv:${key}`} label={L.moveTo} onPress={() => ask({ kind: 'move', project: key })} />
               </Box>
             )}
           </Box>
@@ -489,7 +600,7 @@ export const register: Register = on => {
           {!closed && shown.map(sessionRow)}
           {!closed && rows.length > SHOWN_SESSIONS && !isFiltering && (
             <Box paddingLeft={4}>
-              <Button plain key={`more:${key}`} label={showAll ? '收起' : `展开其余 ${rows.length - SHOWN_SESSIONS} 个`} onPress={() => toggleMore(key)} />
+              <Button plain key={`more:${key}`} label={showAll ? L.collapse : L.showMore(rows.length - SHOWN_SESSIONS)} onPress={() => toggleMore(key)} />
             </Box>
           )}
         </Box>
@@ -519,35 +630,35 @@ export const register: Register = on => {
                 {isChild ? '◆ ' : '■ '}
               </Text>
               <Text weight="bold">{folder.name}</Text>
-              <Text dimColor> {n.projects} 个项目</Text>
+              <Text dimColor>{L.projects(n.projects)}</Text>
               {n.running > 0 ? <Text color={STATUS.running.color}> ●{n.running}</Text> : ''}
               {n.yours > 0 ? <Text color={STATUS.yours.color}> ●{n.yours}</Text> : ''}
             </Button>
             {isEditing && !isUnfiled && (
               <Box flexDirection="row" gap={1}>
-                <Button plain key={`fcol:${folder.id}`} label="颜色" onPress={() => ask({ kind: 'color', target: 'folder', id: folder.id })}>
+                <Button plain key={`fcol:${folder.id}`} label={L.color} onPress={() => ask({ kind: 'color', target: 'folder', id: folder.id })}>
                   <Text color={folder.color}>● </Text>
-                  <Text>颜色</Text>
+                  <Text>{L.color}</Text>
                 </Button>
-                <Button plain key={`fup:${folder.id}`} label="上移" onPress={() => saveConfig($, x => folderUp(x, folder.id))} />
-                <Button plain key={`fre:${folder.id}`} label="改名" onPress={() => ask({ kind: 'rename', folderId: folder.id })} />
-                {!isChild && <Button plain key={`fch:${folder.id}`} label="＋子组" onPress={() => ask({ kind: 'child', folderId: folder.id })} />}
-                <Button plain key={`fdel:${folder.id}`} label="删除" onPress={() => saveConfig($, x => withoutFolder(x, folder.id))} />
+                <Button plain key={`fup:${folder.id}`} label={L.up} onPress={() => saveConfig($, x => folderUp(x, folder.id))} />
+                <Button plain key={`fre:${folder.id}`} label={L.rename} onPress={() => ask({ kind: 'rename', folderId: folder.id })} />
+                {!isChild && <Button plain key={`fch:${folder.id}`} label={L.addChild} onPress={() => ask({ kind: 'child', folderId: folder.id })} />}
+                <Button plain key={`fdel:${folder.id}`} label={L.remove} onPress={() => saveConfig($, x => withoutFolder(x, folder.id))} />
               </Box>
             )}
           </Box>
           {isUnfiled && !isFiltering && (
             <Text dimColor size="caption">
-              新项目先落在这里。点「编辑」，再点项目旁的「移动到…」放进文件夹；以后这个项目的新会话会自动归位。
+              {L.unfiledHint}
             </Text>
           )}
           {asking?.kind === 'color' && asking.target === 'folder' && asking.id === folder.id && colorPicker('folder', folder.id, folder.color, false)}
-          {asking?.kind === 'rename' && asking.folderId === folder.id && nameField(`in:${folder.id}`, '新名字，回车确定', folder.name)}
-          {asking?.kind === 'child' && asking.folderId === folder.id && nameField(`in:${folder.id}`, `「${folder.name}」下的新子组名，回车确定`)}
+          {asking?.kind === 'rename' && asking.folderId === folder.id && nameField(`in:${folder.id}`, L.newName, folder.name)}
+          {asking?.kind === 'child' && asking.folderId === folder.id && nameField(`in:${folder.id}`, L.newChild(folder.name))}
           {!closed && kids.map(k => folderBox(k, true))}
           {!closed && projectsIn(folder.id).map(([key, rows]) => projectBlock(folder, key, rows))}
           {!isFiltering && !closed && n.projects === 0 && kids.length === 0 && (
-            <Text dimColor size="caption">还是空的。编辑模式下用项目旁的「移动到…」放进来。</Text>
+            <Text dimColor size="caption">{L.empty}</Text>
           )}
         </Box>
       )
@@ -558,21 +669,29 @@ export const register: Register = on => {
       running: s.rows.filter(r => r.status === 'running').length,
       yours: s.rows.filter(r => r.status === 'yours').length,
     }
-    const unfiled: Folder = { id: NONE, name: '未分组', color: '#9ca3af', collapsed: false }
+    const unfiled: Folder = { id: NONE, name: L.unfiled, color: '#9ca3af', collapsed: false }
 
     return (
       <Box flexDirection="column" gap={1}>
         <Box flexDirection="row" justifyContent="space-between" alignItems="center">
           <Box flexDirection="row" gap={2}>
-            {chip('all', '全部', counts.all)}
-            {chip('running', '运行中', counts.running, STATUS.running.color)}
-            {chip('yours', '等你回复', counts.yours, STATUS.yours.color)}
+            {chip('all', L.all, counts.all)}
+            {chip('running', L.running, counts.running, STATUS.running.color)}
+            {chip('yours', L.yours, counts.yours, STATUS.yours.color)}
           </Box>
           <Box flexDirection="row" gap={2}>
-            {isEditing && <Button plain key="addtop" label="＋父组" onPress={() => ask({ kind: 'top' })} />}
+            {isEditing && <Button plain key="addtop" label={L.addTop} onPress={() => ask({ kind: 'top' })} />}
+            <Button
+              plain
+              key="lang"
+              label={L.switchLabel}
+              onPress={() => saveConfig($, x => ({ ...x, lang: lang === 'zh' ? 'en' : 'zh' }))}
+            >
+              <Text dimColor>{L.switchTo}</Text>
+            </Button>
             <Button
               key="edit"
-              label={isEditing ? '完成' : '编辑'}
+              label={isEditing ? L.done : L.edit}
               variant={isEditing ? 'primary' : 'secondary'}
               onPress={() => update($, editing, v => !v).then(() => ask(null))}
             />
@@ -580,19 +699,19 @@ export const register: Register = on => {
         </Box>
         <Input
           key="search"
-          placeholder="搜索会话标题或项目名"
-          submitLabel="搜索"
+          placeholder={L.search}
+          submitLabel={L.searchGo}
           onInput={v => void update($, search, () => v)}
           onSubmit={v => void update($, search, () => v)}
         />
         <Text dimColor size="caption">
-          <Text color={STATUS.running.color}>●</Text> 正在跑　<Text color={STATUS.yours.color}>●</Text> 跑完了你还没看　○ 已看过　· 点标题跳转
+          <Text color={STATUS.running.color}>●</Text>{L.legendRun}<Text color={STATUS.yours.color}>●</Text>{L.legendYours}{L.legendIdle}
         </Text>
-        {asking?.kind === 'top' && nameField('in:top', '新父组名，回车确定')}
-        {s.error ? <Text color="error">读取会话失败：{s.error}</Text> : ''}
+        {asking?.kind === 'top' && nameField('in:top', L.newTop)}
+        {s.error ? <Text color="error">{L.readFailed}{s.error === 'NO_INDEX' ? L.noIndex : s.error}</Text> : ''}
         {childrenOf(undefined).map(f => folderBox(f, false))}
         {projectsIn(NONE).length > 0 && folderBox(unfiled, false)}
-        {isFiltering && visible.length === 0 && <Text dimColor>没有符合条件的会话。</Text>}
+        {isFiltering && visible.length === 0 && <Text dimColor>{L.noMatch}</Text>}
       </Box>
     )
   })

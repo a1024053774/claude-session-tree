@@ -11,6 +11,8 @@ export type TreeConfig = {
   sessionFolder: Record<string, string>
   /** project keys the person collapsed */
   collapsedProjects: string[]
+  /** The pane's language the person picked; absent, the system's */
+  lang?: 'zh' | 'en'
   /** 2 once the top-level Work / Research / Dev / Other layout was laid */
   layout?: number
 }
@@ -43,6 +45,7 @@ export type Pending =
   | null
 
 export type Filter = 'all' | 'running' | 'yours'
+export type Lang = 'zh' | 'en'
 
 declare module 'claude-code' {
   interface PluginState {
@@ -55,6 +58,7 @@ declare module 'claude-code' {
       search: string
       expanded: string[]
       self: string
+      sysLang: 'zh' | 'en'
     }
   }
 }
