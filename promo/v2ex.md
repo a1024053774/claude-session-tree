@@ -1,6 +1,6 @@
 # V2EX 帖子
 
-发到「分享创造」节点（/go/create）。正文用 Markdown，开头一张产品页首屏截图，配图引用 GitHub Pages 上的 docs/shots/。
+发到「分享创造」节点（/go/create），2026-12-01 已发布：https://www.v2ex.com/t/1261499 。正文用 Markdown，开头一张产品页首屏截图，配图引用 GitHub Pages 上的 docs/shots/。
 
 初稿按项目里的事实写，再用 `agy` 的 Gemini 4 Neon (Medium) 润色；润色后逐条对过事实、链接和命令，去掉了它重复输出的一行标题。
 
