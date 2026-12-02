@@ -381,7 +381,7 @@ footer .grow { flex: 1; }
       <h2><span data-l="zh">为什么做这个</span><span data-l="en">Why this exists</span></h2>
       <p class="intro"><span data-l="zh">每天开十几个会话以后，原生侧边栏有四件事不够用。</span><span data-l="en">Open a dozen sessions a day and the built-in sidebar falls short in four ways.</span></p>
 
-      <article class="case reveal">
+      <article class="case reveal" id="case-levels">
         <div class="text">
           <p class="was"><span data-l="zh">只有一层分组</span><span data-l="en">One level of groups</span></p>
           <h3><span data-l="zh">四层：父组 → 子组 → 项目 → 会话</span><span data-l="en">Four levels: group → subgroup → project → session</span></h3>
@@ -397,7 +397,7 @@ footer .grow { flex: 1; }
         </div>
       </article>
 
-      <article class="case reveal">
+      <article class="case reveal" id="case-accounts">
         <div class="text">
           <p class="was"><span data-l="zh">换个账号，分组全没了</span><span data-l="en">Switch accounts, lose your groups</span></p>
           <h3><span data-l="zh">分组存在本机，所有账号共用</span><span data-l="en">Groups live on your Mac, shared by every account</span></h3>
@@ -430,7 +430,7 @@ footer .grow { flex: 1; }
         </div>
       </article>
 
-      <article class="case reveal">
+      <article class="case reveal" id="case-wait">
         <div class="text">
           <p class="was"><span data-l="zh">哪个会话在等我回？</span><span data-l="en">Which session is waiting on me?</span></p>
           <h3><span data-l="zh">橙点：跑完了，你还没看</span><span data-l="en">Orange: finished, not opened yet</span></h3>
@@ -439,7 +439,7 @@ footer .grow { flex: 1; }
         <div class="vis"><div class="card" id="wait-demo"></div></div>
       </article>
 
-      <article class="case reveal">
+      <article class="case reveal" id="case-dates">
         <div class="text">
           <p class="was"><span data-l="zh">「5 天前」是哪天？</span><span data-l="en">"5 days ago" is when, exactly?</span></p>
           <h3><span data-l="zh">直接写日期</span><span data-l="en">Just the date</span></h3>
@@ -450,7 +450,7 @@ footer .grow { flex: 1; }
         </div>
       </article>
 
-      <article class="case reveal">
+      <article class="case reveal" id="case-colors">
         <div class="text">
           <p class="was"><span data-l="zh">只能靠名字认</span><span data-l="en">Names are all you get</span></p>
           <h3><span data-l="zh">颜色自己挑，文件夹和项目都能设</span><span data-l="en">Pick colours for folders and projects</span></h3>
@@ -695,7 +695,7 @@ function renderNative() {
 
 /* small visuals */
 function renderWaitDemo() {
-  const rows = SESSIONS.filter(s => s.st !== "idle").slice(0, 5);
+  const rows = SESSIONS.filter(s => s.st === "wait");
   document.getElementById("wait-demo").innerHTML = `
     <div class="chips" style="margin-bottom:12px"><span class="chip"><span class="dot run"></span>${t().running} <span class="n">2</span></span><span class="chip" aria-pressed="true" style="background:var(--ink);color:var(--bg);border-color:var(--ink)"><span class="dot wait"></span>${t().wait} <span class="n">3</span></span></div>
     ${rows.map(sessionHTML).join("")}`;
