@@ -2,6 +2,11 @@
 
 [简体中文](README.md) | English
 
+> [!IMPORTANT]
+> **The new version is part of [CCSwift](https://github.com/a1024053774/CCSwift)**: a side panel of its own at the right of Claude's window, with the same groups and colours, plus account switching and live usage. [Download](https://github.com/a1024053774/CCSwift/releases/latest) · [Website](https://a1024053774.github.io/CCSwift/)
+>
+> This is the original Claude Code mod. It can still be installed; updates happen in CCSwift.
+
 <p align="center"><a href="https://a1024053774.github.io/claude-session-tree/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/shots/hero-en-dark.png"><img src="docs/shots/hero-en-light.png" width="860" alt="170 sessions. One tree. On the left, the built-in sidebar as one long list; on the right, the session-tree pane with colour-coded Work, Research and Dev folders holding projects and sessions, with running and waiting-on-you dots"></picture></a></p>
 
 A side pane for the Code tab in Claude's desktop app. The built-in sidebar has one level of groups, and those groups belong to the account, so they vanish when you switch accounts. session-tree arranges every Code session on your Mac as a tree: **group → subgroup → project → session**.

@@ -2,6 +2,11 @@
 
 简体中文 | [English](README.en.md)
 
+> [!IMPORTANT]
+> **新版已并入 [CCSwift](https://github.com/a1024053774/CCSwift)**：独立的侧边栏贴在 Claude 窗口右边，同样的分组和颜色，还能直接切换账号、看实时额度。[下载](https://github.com/a1024053774/CCSwift/releases/latest) · [产品页](https://a1024053774.github.io/CCSwift/)
+>
+> 这里是最初的 Claude Code Mod 版，仍可安装，后续更新在 CCSwift。
+
 <p align="center"><a href="https://a1024053774.github.io/claude-session-tree/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/shots/hero-zh-dark.png"><img src="docs/shots/hero-zh-light.png" width="860" alt="170 个会话，一棵树。左边是原生侧边栏的一条长列表，右边是 session-tree 面板：Work、Research、Dev 等彩色文件夹，里面是项目和会话，带运行中和等你回复的状态点"></picture></a></p>
 
 Claude 桌面端（Code 页）的一个侧边面板。原生侧边栏只有一层分组，而且分组跟账号走，换个账号就没了。session-tree 把本机所有 Code 会话排成一棵树：**父组 → 子组 → 项目 → 会话**。

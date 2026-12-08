@@ -112,6 +112,8 @@ button { font: inherit; color: inherit; }
   :root:has(meta[name="color-scheme"][content="light dark"]) .scheme .sun { display: inline; }
 }
 @media (max-width: 720px) { .bar nav { display: none; } }
+.moved { display: block; padding: 10px 16px; background: var(--band); color: var(--band-ink); text-align: center; font-size: 14px; font-weight: 500; text-decoration: none; }
+.moved:hover { text-decoration: underline; }
 
 /* ---------- hero ---------- */
 .hero { padding: 72px 0 40px; text-align: center; }
@@ -313,6 +315,8 @@ footer .grow { flex: 1; }
 </style>
 </head>
 <body>
+
+<a class="moved" href="https://a1024053774.github.io/CCSwift/"><span data-l="zh">新版已并入 CCSwift：独立侧边栏，还能切换账号 →</span><span data-l="en">The new version is part of CCSwift: its own side panel, plus account switching →</span></a>
 
 <header class="bar">
   <div class="wrap">
