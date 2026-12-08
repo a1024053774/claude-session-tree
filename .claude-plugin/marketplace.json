@@ -1,5 +1,12 @@
 {
   "name": "session-tree",
-  "owner": { "name": "a1024053774" },
-  "plugins": [{ "name": "session-tree", "source": "./" }]
+  "owner": {
+    "name": "a1024053774"
+  },
+  "plugins": [
+    {
+      "name": "session-tree",
+      "source": "./mod"
+    }
+  ]
 }

@@ -6,7 +6,6 @@ import type { Filter, Folder, Lang, Pending, SessionRow, SessionStatus, Sessions
 const PANE = 'session-tree'
 const STORE_KEY = 'config'
 const NONE = '_none'
-const POLL_MS = 5000
 /** A turn with no activity for this long is not counted as running (a crash leaves no end mark). */
 const STALE_RUN_MS = 30 * 60 * 1000
 const SHOWN_SESSIONS = 5
@@ -89,6 +88,7 @@ const STRINGS = {
     empty: '还是空的。编辑模式下用项目旁的「移动到…」放进来。',
     noMatch: '没有符合条件的会话。',
     switchTo: 'EN',
+    refresh: '刷新',
     switchLabel: 'Switch to English',
   },
   en: {
@@ -135,6 +135,7 @@ const STRINGS = {
     empty: 'Empty. In Edit mode, use Move to… beside a project.',
     noMatch: 'No sessions match.',
     switchTo: '中文',
+    refresh: 'Refresh',
     switchLabel: '切换到中文',
   },
 } satisfies Record<Lang, Record<string, unknown>>
@@ -259,7 +260,7 @@ async function fetchSessions($: EngineInterface) {
       const path = `${dir}/${file.name}`
       seen.add(path)
       const hit = cache.get(path)
-      // Status also depends on the clock (stale runs), so recent files are read again each poll.
+      // Status also depends on the clock (stale runs), so recent files are read again on each refresh.
       if (hit && hit.mtime === file.mtimeMs && at - file.mtimeMs > STALE_RUN_MS) continue
       try {
         const parsed = JSON.parse(String(await $.fs.read(path))) as IndexFile
@@ -383,16 +384,23 @@ export const register: Register = on => {
     await ensureLayout($)
     await fetchSessions($)
 
-    $.clock.every(POLL_MS, async () => {
-      await refreshConfig($)
-      await fetchSessions($)
-    })
-
     void $.ui.open({ id: PANE, title: STRINGS[(await read($, config)).lang ?? detected].title })
     return started
   })
 
+  // No timer: a timer's callback runs outside the session in the desktop app and never
+  // saw new sessions. Re-read when this session finishes a turn, on /tree, and on the
+  // pane's Refresh button instead.
+  on('turn.complete', async ($, e, next) => {
+    const done = await next(e)
+    await refreshConfig($)
+    await fetchSessions($)
+    return done
+  })
+
   on('command.run', { command: 'tree' }, async $ => {
+    await refreshConfig($)
+    await fetchSessions($)
     const lang = (await read($, config)).lang ?? (await read($, sysLang))
     await $.ui.open({ id: PANE, title: STRINGS[lang].title })
     return { text: STRINGS[lang].opened }
@@ -681,6 +689,12 @@ export const register: Register = on => {
           </Box>
           <Box flexDirection="row" gap={2}>
             {isEditing && <Button plain key="addtop" label={L.addTop} onPress={() => ask({ kind: 'top' })} />}
+            <Button
+              plain
+              key="refresh"
+              label={L.refresh}
+              onPress={() => refreshConfig($).then(() => fetchSessions($))}
+            />
             <Button
               plain
               key="lang"
